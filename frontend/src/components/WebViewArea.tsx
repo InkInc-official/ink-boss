@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAppStore } from "../store";
 import InkAide from "./InkAide";
 
@@ -16,8 +16,18 @@ export default function WebViewArea() {
   const handleMaximize = () => window.pywebview?.api?.toggle_maximize();
 
   // A1: OS タイトルバーは非表示。表示文言は TopBar 中央のみ。
-  // 互換のため window title は固定
-  window.pywebview?.api?.update_title?.("Ink Boss");
+  // ウィンドウ題名は、Qtエンジンのサービスを表示中だけ「Ink Boss - サービス名」にする。
+  // 画面時間アプリ(ZTally等)はウィンドウ題名で内訳を分けるため、Qt側のサービスも
+  // 区別できるようにするのが目的。本体ウィンドウの探索は「題名に Ink Boss を含む」
+  // 判定なので、この形でも見つかる。Electronのサービスは別ウィンドウで題名が
+  // ページ自身のものになるため、本体は "Ink Boss" のままにする。
+  const windowTitle =
+    activeService && !isHibernated && activeService.engine !== "electron"
+      ? `Ink Boss - ${activeService.name}`
+      : "Ink Boss";
+  useEffect(() => {
+    window.pywebview?.api?.update_title?.(windowTitle);
+  }, [windowTitle]);
 
   const handleAideToggle = () => {
     const next = !aideOpen;

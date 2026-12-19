@@ -389,6 +389,20 @@ def main():
     _shortcuts.extra_actions["hibernate-current"] = api.shortcut_hibernate_current
     api.start_auto_hibernate()
     api.start_overlay_follower()
+
+    # 画面時間アプリ(ZTally)へ、前面のサービスのURL・題名を知らせる（Linuxのみ・任意）。
+    # 失敗しても本体の動作には影響しない。INK_BOSS_NO_ZTALLY=1 で無効化。
+    try:
+        import ztally_report
+
+        def _ztally_service():
+            sid = api._active_sid or bridge.active_id
+            svc = api._find_service(sid) if sid else None
+            return svc, (bridge.urls.get(sid) if sid else None)
+
+        ztally_report.start(_ztally_service, lambda: electron_engine.pid)
+    except Exception as e:
+        print(f"[main] ztally_report start failed: {e}", flush=True)
     bridge.engine_getter = lambda: api._active_engine
     # 終了は bridge シグナル経由で Qt メインスレッド実行
     bridge.set_shutdown_handler(api._shutdown_for_exit)
