@@ -476,6 +476,20 @@ class ElectronEngine:
                 return False
 
             print(f"[ElectronEngine] ready 127.0.0.1:{self._port}", flush=True)
+
+            # 画面時間アプリ(ZTally等)が補助ウィンドウを「Electron」という別アプリと
+            # して数えないよう、X11のWM_CLASSを"ink-boss"へ書き換える（Linuxのみ）。
+            # Electronは起動オプションではクラス名を変えられないため、外から書き換える。
+            if sys.platform.startswith("linux"):
+                try:
+                    import x11class
+
+                    _proc = self._proc
+                    x11class.start(
+                        lambda p=_proc: p.pid if p is not None and p.poll() is None else None
+                    )
+                except Exception as e:
+                    print(f"[ElectronEngine] x11class start failed: {e}", flush=True)
             return True
 
     def _read_stdout(self) -> None:

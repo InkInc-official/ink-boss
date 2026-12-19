@@ -131,7 +131,6 @@ function createServiceWindow(sid, url, opts = {}) {
     // 他アプリの背面では一緒に隠れる ので、alwaysOnTop は不要（付けると他アプリの
     // 手前にまで居座る）。Linuxは従来どおり。
     alwaysOnTop: process.platform !== "win32",
-    wmClass: "InkBoss",
     fullscreen: false,
     width: 800,
     height: 600,
